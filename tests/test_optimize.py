@@ -10,7 +10,30 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
-from diagpl_optimize_core import create_schema, insert_snapshot, optimize_products, replace_institutions
+from diagpl_optimize_core import create_schema, insert_snapshot, optimize_greedy, optimize_products, replace_institutions
+
+
+class GreedyOptimizationTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.candidates = [
+            {"cover": 0b001111, "price": 30},  # A, B, C, D
+            {"cover": 0b010011, "price": 25},  # A, B, E
+            {"cover": 0b101100, "price": 25},  # C, D, F
+        ]
+
+    def test_removes_package_covered_by_other_chosen_packages(self) -> None:
+        total, chosen = optimize_greedy(self.candidates, 0b111111)
+
+        self.assertEqual(total, 50)
+        self.assertEqual(chosen, self.candidates[1:])
+
+    def test_keeps_redundant_package_with_negative_price(self) -> None:
+        self.candidates[0]["price"] = -10
+
+        total, chosen = optimize_greedy(self.candidates, 0b111111)
+
+        self.assertEqual(total, 40)
+        self.assertEqual(chosen, self.candidates)
 
 
 class OptionalSolverTest(unittest.TestCase):

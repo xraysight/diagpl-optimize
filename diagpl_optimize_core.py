@@ -1018,6 +1018,18 @@ def optimize_greedy(candidates: list[dict[str, Any]], target_mask: int) -> tuple
         chosen.append(best)
         remaining &= ~int(best["cover"])
         available.remove(best)
+
+    for candidate in sorted(chosen, key=lambda item: float(item["price"]), reverse=True):
+        if float(candidate["price"]) < 0:
+            # Removing a negative-priced candidate would raise the total.
+            continue
+        covered = 0
+        for other in chosen:
+            if other is not candidate:
+                covered |= int(other["cover"])
+        if (covered & target_mask) == target_mask:
+            chosen.remove(candidate)
+
     return sum(float(candidate["price"]) for candidate in chosen), chosen
 
 
